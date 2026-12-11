@@ -1,0 +1,1783 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Fluent UI focus indicator (ported from SibaSaaS.Admin.UI) — a crisp 2px solid
+   ring set 2px off the control, in the EXISTING --ring colour. Registered as a
+   utility so it reliably wins over shadcn's `outline-none`/soft-`ring` classes;
+   shared primitives apply `fluent-focus` and drop their old ring so the offset
+   outline is the single, consistent focus signal app-wide. Colour never changes. */
+@utility fluent-focus {
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* ── Fluent UI influences (geometry / motion / state only) ──────────────────
+   Everything below borrows Fluent 2's INTERACTION language — its focus stroke,
+   its curves and durations, its field accent, its selection indicators. None of
+   it introduces a colour: every value resolves through the existing Siba tokens
+   (--ring, --primary, --sidebar-primary), so all themes carry it unchanged.
+   Fluent's elevation ramp is deliberately NOT ported — this system is flat, and
+   depth stays tonal. Only flyouts (which Fluent also elevates) keep a shadow. */
+
+/**
+ * Fluent's field accent — the signature text-field focus: a 2px accent stroke
+ * that grows out of the CENTRE of the bottom edge and replaces the ring as the
+ * focus signal for typed input.
+ *
+ * Painted as a background image rather than a border or pseudo-element so it
+ * works on a bare <input> with no wrapper element and no reflow. `:focus-within`
+ * (which also matches the focused element itself) means it lights on pointer
+ * focus too, not just keyboard — Fluent shows the accent for both.
+ */
+@utility fluent-underline {
+  background-image: linear-gradient(var(--ring), var(--ring));
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 0 2px;
+  transition:
+    background-size var(--fluent-duration-normal) var(--fluent-curve-decelerate),
+    border-color var(--fluent-duration-fast) var(--fluent-curve-easy-ease);
+
+  &:focus-within {
+    background-size: 100% 2px;
+  }
+}
+
+/**
+ * Fluent's tab indicator — a rounded 2px bar, inset from the label, that grows
+ * from the centre when a tab activates. Replaces the pill-with-a-shadow tab, so
+ * the strip reads as a Fluent tab list instead of a segmented control.
+ */
+@utility fluent-tab {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    right: 50%;
+    bottom: 0;
+    left: 50%;
+    height: 2px;
+    border-radius: 9999px;
+    background-color: var(--primary);
+    opacity: 0;
+    transition:
+      left var(--fluent-duration-normal) var(--fluent-curve-decelerate),
+      right var(--fluent-duration-normal) var(--fluent-curve-decelerate),
+      opacity var(--fluent-duration-faster) var(--fluent-curve-easy-ease);
+  }
+
+  &[data-state="active"]::after {
+    right: 0.625rem;
+    left: 0.625rem;
+    opacity: 1;
+  }
+}
+
+/**
+ * Fluent's navigation selection indicator — the rounded 3px bar pinned to the
+ * leading edge of the selected rail item (the Teams / Outlook cue). It grows
+ * vertically rather than fading, which is what makes the selection feel like it
+ * MOVED to this row. The rail is suppressed in icon-collapsed mode by the
+ * consumer, where there is no room beside the glyph.
+ */
+@utility fluent-rail {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0.375rem;
+    width: 3px;
+    height: 0;
+    translate: 0 -50%;
+    border-radius: 9999px;
+    background-color: var(--sidebar-primary);
+    transition: height var(--fluent-duration-normal) var(--fluent-curve-decelerate);
+  }
+
+  &[data-active="true"]::before {
+    height: 1rem;
+  }
+}
+
+/**
+ * Fluent's flyout timing — menus, popovers, dialogs and tooltips.
+ *
+ * The asymmetry is the point and is Fluent's rule, not a preference: opening
+ * DECELERATES over 200ms (it arrives and settles, so the eye can follow it to
+ * where it came from), closing ACCELERATES over 100ms (it gets out of the way
+ * without making you wait for it). A symmetric fade makes a menu feel sticky.
+ *
+ * Written as animation-* rather than Tailwind's duration/ease utilities because
+ * the attribute selector has to out-specify tw-animate-css's own defaults.
+ */
+@utility fluent-flyout {
+  /* Matched by exclusion because Radix does not agree with itself on the open
+     state: menus and dialogs report `open`, tooltips report `delayed-open` or
+     `instant-open`. Everything that is not `closed` is opening. */
+  &:not([data-state="closed"]) {
+    animation-duration: var(--fluent-duration-normal);
+    animation-timing-function: var(--fluent-curve-decelerate);
+  }
+
+  &[data-state="closed"] {
+    animation-duration: var(--fluent-duration-faster);
+    animation-timing-function: var(--fluent-curve-accelerate);
+  }
+}
+
+/*
+  Siba design system — token values ported from SibaLegal.UI / communication-ui so
+  all three apps share one visual language: the #0d99f0 -> #337ab7 signature blue, Deep Navy
+  structure, light tonal surfaces, Inter. Flat (no shadows), tonal layering.
+
+  Two token layers live here on purpose:
+    1. Siba-native tokens (--color-surface, --color-ink, --color-gold, ...) — the
+       vocabulary shared with the other apps.
+    2. The shadcn semantic layer (--background, --card, --primary, ...) — remapped
+       onto Siba values so every existing shadcn component inherits the language
+       without being rewritten.
+  Never hardcode a hex in a component; themes swap these vars.
+*/
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-inter);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Siba-native surface / ink / brand vocabulary (matches the sibling apps). */
+  --color-surface: var(--surface);
+  --color-surface-low: var(--surface-low);
+  --color-surface-lowest: var(--surface-lowest);
+  --color-surface-high: var(--surface-high);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-outline: var(--outline);
+  --color-primary-from: var(--primary-from);
+  --color-primary-to: var(--primary-to);
+  --color-link: var(--link);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-alert: var(--alert);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-gold-deep: var(--gold-deep);
+  --color-module-finance: var(--module-finance);
+  --color-module-intelligence: var(--module-intelligence);
+  --color-module-assets: var(--module-assets);
+
+  /* Landing-page palette — sampled from the approved marketing mock. */
+  --color-landing-navy: var(--landing-navy);
+  --color-landing-navy-soft: var(--landing-navy-soft);
+  --color-landing-blue: var(--landing-blue);
+  --color-landing-blue-dark: var(--landing-blue-dark);
+  --color-landing-blue-light: var(--landing-blue-light);
+  --color-landing-mist: var(--landing-mist);
+  --color-landing-mist-deep: var(--landing-mist-deep);
+  --color-landing-ink: var(--landing-ink);
+  --color-landing-muted: var(--landing-muted);
+  --color-landing-line: var(--landing-line);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Accordion open/close — height driven by the Radix content-height variable. */
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+:root {
+  --radius: 0.625rem; /* the ONE radius */
+
+  /* Fluent motion vocabulary — Fluent 2's curve set and duration ramp, shared
+     by the utilities above and by the primitives. Theme-independent: these are
+     timings, not colours, so no theme block overrides them.
+
+     Pick by intent: things ENTERING decelerate (fast in, settle), things
+     LEAVING accelerate (ease out of the way), state changes on something
+     already on screen use easy-ease. */
+  --fluent-curve-accelerate: cubic-bezier(0.9, 0.1, 1, 0.2);
+  --fluent-curve-decelerate: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --fluent-curve-easy-ease: cubic-bezier(0.33, 0, 0.67, 1);
+  --fluent-duration-ultra-fast: 50ms;
+  --fluent-duration-faster: 100ms;
+  --fluent-duration-fast: 150ms;
+  --fluent-duration-normal: 200ms;
+  --fluent-duration-slow: 300ms;
+
+  /* Surfaces — light tonal layering */
+  --surface: #f4f6fa;
+  --surface-low: #fbfcfe;
+  --surface-lowest: #ffffff;
+  --surface-high: #e8edf6;
+
+  /* Ink */
+  --ink: #33373d;
+  --ink-muted: #6c7682;
+  --outline: #dde3ee;
+
+  /* Brand — the signature blue is the landing-page azure (#0d99f0) so the whole
+     app leads with the same blue the marketing site does. It replaces the lighter
+     #16a6e8 at the top of the primary gradient, so the signature blue is apparent. */
+  --primary-from: #0d99f0;
+  --primary-to: #337ab7;
+  --link: #1373a8;
+  --navy-mid: #1d3f7a; /* midpoint of the navy canvas ramp; no other use */
+
+  /* Status */
+  --success: #14a06a;
+  --warning: #d18a16;
+  --alert: #e0556b;
+
+  /* Gold trim — premium accent */
+  --gold: #b8943f;
+  --gold-light: #e6cf91;
+  --gold-deep: #8a6d22;
+
+  /* Landing-page palette — deep navy canvas + bright azure CTA, light mist
+     sections. Sampled from the marketing mock; used only by app/page.tsx. */
+  --landing-navy: #050e1e;
+  --landing-navy-soft: #0b1a30;
+  --landing-blue: #0d99f0;
+  --landing-blue-dark: #0b7fd0;
+  --landing-blue-light: #45acf7;
+  --landing-mist: #f1f6fc;
+  --landing-mist-deep: #e8f0f9;
+  --landing-ink: #10233f;
+  --landing-muted: #5b6b80;
+  --landing-line: #e3ebf5;
+
+  /* Module identity hues — one per product pillar, mirroring the --nav-*
+     multicolour convention. Deliberately distinct from the status tokens above:
+     emerald/amber mean "Live"/"Pending" and must not also mean "Finance"/"BI". */
+  --module-finance: #0f9d76;
+  --module-intelligence: #b8943f;
+  --module-assets: #0d99f0;
+
+  /* shadcn semantic layer, remapped onto Siba values */
+  --background: #f4f6fa;
+  --foreground: #33373d;
+  --card: #ffffff;
+  --card-foreground: #33373d;
+  --popover: #ffffff;
+  --popover-foreground: #33373d;
+  --primary: #0d99f0;
+  --primary-foreground: #ffffff;
+  --secondary: #e8edf6;
+  --secondary-foreground: #012060;
+  --muted: #e8edf6;
+  --muted-foreground: #6c7682;
+  --accent: #012060; /* deep navy secondary */
+  --accent-foreground: #ffffff;
+  --destructive: #e0556b;
+  --border: #dde3ee;
+  --input: #ffffff;
+  --ring: #0d99f0;
+  --chart-1: #0d99f0;
+  --chart-2: #337ab7;
+  --chart-3: #012060;
+  --chart-4: #14a06a;
+  --chart-5: #b8943f;
+  --sidebar: #0a1420; /* dark navy */
+  --sidebar-foreground: #e8edf6;
+  --sidebar-primary: #0d99f0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #0d99f0;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1d2836;
+  --sidebar-ring: #0d99f0;
+  --border-b: #dde3ee55;
+  --border-t: #dde3ee55;
+
+  /* ── Region surfaces ──────────────────────────────────────────────────────
+     The rail, the app bar and the content canvas each get a NAMED colour rather
+     than borrowing one from the general --surface ramp. Two reasons:
+
+       1. The Appearance settings let a user recolour exactly these three
+          regions. A user-set value lands on <html> as an inline custom property
+          (lib/appearance.ts), which simply beats the value below — no extra
+          selector, no !important, and every region that was NOT overridden
+          keeps its theme colour.
+       2. The three used to resolve to --surface, --surface-lowest and
+          --surface-low, which in this theme were within a few points of each
+          other AND of --card. Naming them is what makes the ladder tunable.
+     ------------------------------------------------------------------------ */
+  /* Light's ladder, deepest to lightest: rail -> content -> app bar -> card.
+     The rail is a tinted step BELOW the canvas so the shell frames the page,
+     and the canvas is a clear step below white so a card reads as sitting ON
+     it. Previously every one of these was within three points of #ffffff. */
+  --rail-bg: #e9eef7;
+  --rail-ink: #33373d;
+  --rail-ink-muted: #6c7682;
+  --rail-line: #d6dfee;
+  --rail-hover: #dce5f3;
+
+  --appbar-bg: #f7f9fc;
+  --appbar-ink: #33373d;
+  --appbar-ink-muted: #6c7682;
+  --appbar-line: #dde3ee;
+  --appbar-hover: #e8edf6;
+
+  --content-bg: #eff3f9;
+  --content-ink: #33373d;
+  --content-ink-muted: #6c7682;
+  --content-line: #dde3ee;
+  --content-panel: #ffffff;
+
+  /* The assistant's frame. One colour, used nowhere else in the shell, so the
+     panel is identifiable as the assistant before you read it. */
+  --assistant-edge: #7c5cf5;
+}
+
+.dark {
+  --surface: #0a0e15;
+  --surface-low: #10151e;
+  --surface-lowest: #161c26;
+  --surface-high: #1f2733;
+  --ink: #e6edf3;
+  --ink-muted: #8b97a7;
+  --outline: #222b37;
+
+  --background: #0a0e15;
+  --foreground: #e6edf3;
+  --card: #161c26;
+  --card-foreground: #e6edf3;
+  --popover: #161c26;
+  --popover-foreground: #e6edf3;
+  --primary: #0d99f0;
+  --primary-foreground: #ffffff;
+  --secondary: #1f2733;
+  --secondary-foreground: #e6edf3;
+  --muted: #1f2733;
+  --muted-foreground: #8b97a7;
+  --accent: #0d99f0;
+  --accent-foreground: #ffffff;
+  --destructive: #e0556b;
+  --border: #222b37;
+  --input: #161c26;
+  --ring: #0d99f0;
+  --sidebar: #0f1a2e; /* dark blue-black */
+  --sidebar-foreground: #e6edf3;
+  --sidebar-border: #1b2740;
+  --border-b: #222b3799;
+  --border-t: #222b3799;
+
+  --rail-bg: #0f1a2e;
+  --rail-ink: #e6edf3;
+  --rail-ink-muted: #8b97a7;
+  --rail-line: #1b2740;
+  --rail-hover: rgb(255 255 255 / 0.07);
+
+  --appbar-bg: #161c26;
+  --appbar-ink: #e6edf3;
+  --appbar-ink-muted: #8b97a7;
+  --appbar-line: #222b37;
+  --appbar-hover: #1f2733;
+
+  --content-bg: #10151e;
+  --content-ink: #e6edf3;
+  --content-ink-muted: #8b97a7;
+  --content-line: #222b37;
+  --content-panel: #161c26;
+
+  --assistant-edge: #9b7cff;
+}
+
+/*
+  Slate — ported from SibaLegal.UI: a muted cool grey-blue motif (cool-grey canvas,
+  white flat cards, slate accent instead of the electric blue). Both token layers
+  are remapped so shadcn components re-skin with it.
+
+  Not ported: `chambers` (the parchment/robes/gold theme) — that one is specific to
+  the legal product. `slate2` is skipped too: it differs from slate only by using a
+  navy sidebar, and this app's sidebar follows the surface tokens, so it would be
+  identical here.
+*/
+.slate {
+  /* Siba-native */
+  --surface: #eef0f4;
+  --surface-low: #f6f7f9;
+  --surface-lowest: #ffffff;
+  --surface-high: #e2e6ec;
+  --ink: #2f3744;
+  --ink-muted: #6a7382;
+  --outline: #dce1e8;
+  --primary-from: #4a5568;
+  --primary-to: #313b4a;
+  --link: #41506a;
+
+  /* shadcn semantic layer */
+  --background: #eef0f4;
+  --foreground: #2f3744;
+  --card: #ffffff;
+  --card-foreground: #2f3744;
+  --popover: #ffffff;
+  --popover-foreground: #2f3744;
+  --primary: #475569;
+  --primary-foreground: #ffffff;
+  --secondary: #e2e6ec;
+  --secondary-foreground: #2f3744;
+  --muted: #e2e6ec;
+  --muted-foreground: #6a7382;
+  --border: #dce1e8;
+  --input: #ffffff;
+  --ring: #475569;
+  --sidebar: #3b4452;
+  --sidebar-border: #dce1e8;
+  --border-b: #dce1e855;
+  --border-t: #dce1e855;
+
+  --rail-bg: #e4e8ee;
+  --rail-ink: #2f3744;
+  --rail-ink-muted: #6a7382;
+  --rail-line: #d2d8e1;
+  --rail-hover: #d8dee6;
+
+  --appbar-bg: #f6f7f9;
+  --appbar-ink: #2f3744;
+  --appbar-ink-muted: #6a7382;
+  --appbar-line: #dce1e8;
+  --appbar-hover: #e2e6ec;
+
+  --content-bg: #eef0f4;
+  --content-ink: #2f3744;
+  --content-ink-muted: #6a7382;
+  --content-line: #dce1e8;
+  --content-panel: #ffffff;
+
+  --assistant-edge: #7f6bd6;
+}
+
+/* Slate drops the blue diagonal canvas texture — the motif is the flat cool grey. */
+.slate .app-textured {
+  background-image: none;
+  background-color: var(--surface);
+}
+
+/*
+  Midnight — the deep-navy console. The canvas and rail are a cool blue-black
+  ramp (rail darkest, canvas one step up, panels one step above that) and the
+  accent is held at the signature Siba blue #0d99f0 throughout: app-card links,
+  the rail's selection indicator, focus rings and chart-1 all read as the same
+  blue the marketing site leads with.
+
+  Applied together WITH `.dark` (see lib/theme.ts) so every `dark:` utility and
+  `.dark *` rule keeps working; this block only re-points the palette, and the
+  handful of dark motifs it replaces are overridden in the components layer.
+  Declared after `.dark`, same specificity, so it wins on the tokens it sets.
+*/
+.midnight {
+  /* Siba-native */
+  --surface: #121b29;
+  --surface-low: #16202f;
+  --surface-lowest: #1a2434;
+  --surface-high: #232f42;
+  --ink: #e8eef7;
+  --ink-muted: #94a5bd;
+  --outline: #25324a;
+  --primary-from: #0d99f0;
+  --primary-to: #337ab7;
+  --link: #4fb0f5;
+  --navy-mid: #16304f;
+
+  /* shadcn semantic layer */
+  --background: #121b29;
+  --foreground: #e8eef7;
+  --card: #1a2434;
+  --card-foreground: #e8eef7;
+  --popover: #1a2434;
+  --popover-foreground: #e8eef7;
+  --primary: #0d99f0;
+  --primary-foreground: #ffffff;
+  --secondary: #232f42;
+  --secondary-foreground: #e8eef7;
+  --muted: #232f42;
+  --muted-foreground: #94a5bd;
+  --accent: #0d99f0;
+  --accent-foreground: #ffffff;
+  --destructive: #e0556b;
+  --border: #25324a;
+  --input: #1a2434;
+  --ring: #0d99f0;
+  --chart-1: #0d99f0;
+  --chart-2: #4fb0f5;
+  --chart-3: #337ab7;
+  --chart-4: #14a06a;
+  --chart-5: #b8943f;
+  --sidebar: #0c1421;
+  --sidebar-foreground: #e8eef7;
+  --sidebar-primary: #0d99f0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #0d99f0;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1b2739;
+  --sidebar-ring: #0d99f0;
+  --border-b: #25324a99;
+  --border-t: #25324a99;
+
+  --rail-bg: #0c1421;
+  --rail-ink: #e8eef7;
+  --rail-ink-muted: #94a5bd;
+  --rail-line: #1b2739;
+  --rail-hover: rgb(255 255 255 / 0.07);
+
+  --appbar-bg: #16202f;
+  --appbar-ink: #e8eef7;
+  --appbar-ink-muted: #94a5bd;
+  --appbar-line: #25324a;
+  --appbar-hover: #232f42;
+
+  --content-bg: #121b29;
+  --content-ink: #e8eef7;
+  --content-ink-muted: #94a5bd;
+  --content-line: #25324a;
+  --content-panel: #1a2434;
+
+  --assistant-edge: #8f6dff;
+}
+
+/*
+  Daylight — the plain light theme, for people who want the product to look
+  like every other enterprise console rather than like Siba. Neutral greys
+  instead of the blue-tinted canvas, a white card on a near-white page, crisp
+  hairline borders, and the accent used ONLY as an accent (links, selection,
+  focus) — the signature blue is still #0d99f0, it just stops tinting surfaces.
+
+  The rail is light here too (the other themes all run a dark rail), which is
+  the convention this theme is imitating.
+*/
+.daylight {
+  /* Siba-native */
+  --surface: #f7f8fa;
+  --surface-low: #fcfcfd;
+  --surface-lowest: #ffffff;
+  --surface-high: #eef0f3;
+  --ink: #1f2429;
+  --ink-muted: #667085;
+  --outline: #e3e6ea;
+  --primary-from: #0d99f0;
+  --primary-to: #0b7fd0;
+  --link: #0b6fb8;
+
+  /* shadcn semantic layer */
+  --background: #f7f8fa;
+  --foreground: #1f2429;
+  --card: #ffffff;
+  --card-foreground: #1f2429;
+  --popover: #ffffff;
+  --popover-foreground: #1f2429;
+  --primary: #0d99f0;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f3;
+  --secondary-foreground: #1f2429;
+  --muted: #eef0f3;
+  --muted-foreground: #667085;
+  --accent: #eaf5fe; /* a tinted row, not a navy slab */
+  --accent-foreground: #0b6fb8;
+  --destructive: #d64550;
+  --border: #e3e6ea;
+  --input: #ffffff;
+  --ring: #0d99f0;
+  --chart-1: #0d99f0;
+  --chart-2: #0b7fd0;
+  --chart-3: #667085;
+  --chart-4: #14a06a;
+  --chart-5: #b8943f;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1f2429;
+  --sidebar-primary: #0d99f0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eaf5fe;
+  --sidebar-accent-foreground: #0b6fb8;
+  --sidebar-border: #e3e6ea;
+  --sidebar-ring: #0d99f0;
+  --border-b: #e3e6ea88;
+  --border-t: #e3e6ea88;
+
+  --rail-bg: #ffffff;
+  --rail-ink: #1f2429;
+  --rail-ink-muted: #667085;
+  --rail-line: #e3e6ea;
+  --rail-hover: #f2f4f7;
+
+  --appbar-bg: #ffffff;
+  --appbar-ink: #1f2429;
+  --appbar-ink-muted: #667085;
+  --appbar-line: #e3e6ea;
+  --appbar-hover: #f2f4f7;
+
+  --content-bg: #f7f8fa;
+  --content-ink: #1f2429;
+  --content-ink-muted: #667085;
+  --content-line: #e3e6ea;
+  --content-panel: #ffffff;
+
+  --assistant-edge: #6d4df0;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem; /* 15px base — enterprise density */
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  html {
+    height: 100%;
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    font-weight: 600;
+  }
+  p {
+    line-height: 1.6;
+  }
+
+  /* Ensure content scrolls properly with sticky footer */
+  main {
+    flex: 1 0 auto;
+  }
+
+  /* Tailwind v4 no longer does this for buttons. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a,
+  summary {
+    cursor: pointer;
+  }
+
+  /* ---- Fluent UI interaction basics (color-agnostic) ----
+     Ported from SibaSaaS.Admin.UI's Fluent component system. These change only
+     the FEEL of interactive elements — focus indication and motion — never the
+     palette or the radius. Colours resolve through the existing tokens.
+
+     1) Fluent focus indicator: a crisp 2px solid ring set 2px off the control
+        (Fluent's signature), in place of a soft glow. Applied to bare
+        interactive elements here; the shared primitives adopt the matching
+        utility classes so nothing double-rings. */
+  a:focus-visible,
+  summary:focus-visible,
+  [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* 2) Fluent motion: one snappy easing for interactive transitions, so hover
+        and press feel consistent across the app (Fluent's standard curve). */
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  [role="menuitem"],
+  a,
+  summary,
+  input,
+  select,
+  textarea {
+    transition-timing-function: var(--fluent-curve-easy-ease);
+  }
+
+  /* 3) Fluent respects the OS motion setting outright. Every curve above is
+        decoration over an instant state change, so dropping the duration loses
+        nothing but the travel. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .gradient-primary {
+    background-image: linear-gradient(135deg, var(--color-primary-from), var(--color-primary-to));
+  }
+
+  /* Card surface — subtle white paper / crosshatch texture. The texture is why
+     this needs no shadow; the 1px primary edge is the one sanctioned solid border. */
+  .siba-card {
+    background-color: var(--surface-lowest);
+    background-image:
+      radial-gradient(circle at center center, transparent, rgb(255, 255, 255)),
+      repeating-linear-gradient(135deg, rgb(255, 255, 255) 0px, rgb(255, 255, 255) 12px, transparent 12px, transparent 19px, rgb(255, 255, 255) 19px, rgb(255, 255, 255) 24px, transparent 24px, transparent 28px),
+      repeating-linear-gradient(45deg, rgb(251, 251, 251) 0px, rgb(251, 251, 251) 7px, transparent 7px, transparent 14px),
+      linear-gradient(90deg, rgb(255, 255, 255), rgb(255, 255, 255));
+    border-radius: var(--radius);
+    border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+  }
+  .dark .siba-card {
+    /* Flat dark panels — no crosshatch in dark mode. */
+    background-color: var(--surface-lowest);
+    background-image: none;
+  }
+
+  /* The Deep Navy canvas — the signature backdrop of the unauthenticated shell
+     (login, landing). Ramps sidebar navy -> deep navy -> steel blue. */
+  .navy-canvas {
+    background-image: linear-gradient(135deg, var(--sidebar) 0%, var(--accent) 45%, var(--navy-mid) 75%, var(--primary-to) 100%);
+  }
+
+  /* ── Operator console plates ──────────────────────────────────────────
+     The two tiles on the platform-admin page. Same material as the sidebar —
+     navy, 135deg — but built up rather than a single flat ramp, because a lone
+     linear-gradient reads as a colour swatch, not as a surface.
+
+     Three layers, and the order matters:
+       1. a soft white sheen where the light lands (top-left),
+       2. a hue wash in the OPPOSITE corner, which is what gives the plate a
+          direction and stops it looking printed,
+       3. the base navy ramp underneath.
+     Layer 2 is the whole difference between "gradient" and "lit object".
+
+     These stay dark in every theme, deliberately: the console is an instrument
+     panel, and an instrument panel that turns white in light mode stops reading
+     as one. That also makes them the only surfaces here immune to a theme swap,
+     so the two hue tokens below are the identity, not the state — the status
+     chip on top of the plate carries state. */
+  .console-plate {
+    border-radius: var(--radius);
+    /* Ghost Border, tuned for a dark plate: outline/60 disappears on navy. */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #eaf1fa;
+  }
+
+  /* The platform itself — cool, electric, the product's own blue. */
+  .console-plate--platform {
+    background-image:
+      radial-gradient(120% 85% at 0% 0%, rgba(255, 255, 255, 0.15) 0%, transparent 55%),
+      radial-gradient(105% 95% at 100% 100%, color-mix(in srgb, var(--primary-from) 48%, transparent) 0%, transparent 62%),
+      linear-gradient(135deg, var(--sidebar) 0%, var(--accent) 52%, var(--primary-to) 100%);
+  }
+
+  /* Tenant provisioning — bronzed, off the blue axis entirely, so the two tiles
+     are told apart at a glance and not by reading their headings. Gold is the
+     system's second accent; ramped through --gold-deep it stays a material and
+     never mistakes itself for the amber warning chip it may sit beside. */
+  .console-plate--tenant {
+    background-image:
+      radial-gradient(120% 85% at 0% 0%, rgba(255, 255, 255, 0.13) 0%, transparent 55%),
+      radial-gradient(105% 95% at 100% 100%, color-mix(in srgb, var(--gold) 42%, transparent) 0%, transparent 62%),
+      linear-gradient(135deg, var(--sidebar) 0%, color-mix(in srgb, var(--gold-deep) 42%, var(--sidebar)) 55%, var(--gold-deep) 100%);
+  }
+
+  /* The assistant — a deep plum, mixed from the coral alert token into the navy
+     rather than introduced as a new hex, so it re-tints with a theme like its
+     two neighbours. Third position on the row needed a hue that is neither blue
+     nor gold; plum is the only one the existing palette can reach without
+     inventing a colour. It is nowhere near coral by the time it lands, so it
+     does not read as an error state. */
+  .console-plate--assistant {
+    background-image:
+      radial-gradient(120% 85% at 0% 0%, rgba(255, 255, 255, 0.13) 0%, transparent 55%),
+      radial-gradient(105% 95% at 100% 100%, color-mix(in srgb, var(--alert) 38%, transparent) 0%, transparent 62%),
+      linear-gradient(135deg, var(--sidebar) 0%, color-mix(in srgb, var(--alert) 26%, var(--accent)) 55%, color-mix(in srgb, var(--alert) 52%, var(--accent)) 100%);
+  }
+
+  /* Glass tuned for the navy canvas — the light .glass reads as a white smear
+     here, so floating surfaces over navy use a white wash + Ghost Border. */
+  .glass-navy {
+    background-color: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius);
+  }
+
+  /* App-card media band — the darkish-grey "image" placeholder at the top of an
+     application card. Theme-aware dark grey so it reads as a hero image slot in
+     both light and dark. Swap for a real <img> when app art exists. */
+  .media-placeholder {
+    background-image: linear-gradient(135deg, #3b4250 0%, #262b34 100%);
+  }
+  .dark .media-placeholder {
+    background-image: linear-gradient(135deg, #2a2f3a 0%, #1a1e26 100%);
+  }
+
+  /* Glass app card — a translucent pane over the textured canvas with a soft
+     diagonal sheen. Light-mode first; the dark theme swaps the wash below.
+     Blur is an optical effect, NOT elevation — still no shadow. */
+  .glass-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background-color: color-mix(in srgb, var(--surface-lowest) 70%, transparent);
+    backdrop-filter: blur(14px);
+    border: 1px solid color-mix(in srgb, var(--outline) 75%, transparent);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  /* The sheen — a light diagonal wash across the top-left. */
+  .glass-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.6) 0%,
+      rgba(255, 255, 255, 0.15) 38%,
+      rgba(255, 255, 255, 0) 70%
+    );
+  }
+  .glass-card:hover {
+    background-color: color-mix(in srgb, var(--surface-lowest) 86%, transparent);
+    border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+  }
+  .dark .glass-card {
+    background-color: color-mix(in srgb, var(--surface-lowest) 55%, transparent);
+    border-color: color-mix(in srgb, var(--outline) 95%, transparent);
+  }
+  .dark .glass-card::before {
+    background-image: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.02) 38%,
+      rgba(255, 255, 255, 0) 70%
+    );
+  }
+  .dark .glass-card:hover {
+    background-color: color-mix(in srgb, var(--surface-lowest) 75%, transparent);
+    border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+  }
+
+  /* Interactive listing-card hover.
+     The OLD behaviour is kept: on hover the card lifts (soft shadow) and a
+     light-blue outer border appears. The ONLY addition is that this outer border
+     — and only the border, a ::after frame — tilts a touch to the right. The card
+     content itself never rotates. Shared by the app cards and org-select cards.
+     `.card-fx-tilt` is the same treatment under its card-template name (template
+     #2 on the Card style page). */
+  .card-hover-lift,
+  .card-fx-tilt {
+    position: relative;
+    transition: box-shadow 0.2s ease;
+  }
+  .card-hover-lift::after,
+  .card-fx-tilt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid transparent;
+    pointer-events: none;
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .card-hover-lift:hover,
+  .card-fx-tilt:hover {
+    box-shadow: 0 14px 30px -12px rgba(15, 23, 35, 0.28);
+  }
+  .card-hover-lift:hover::after,
+  .card-fx-tilt:hover::after {
+    border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+    transform: rotate(1.5deg);
+  }
+
+  /* ---- Card interaction templates (Card style page) ----
+     Six hover treatments for the app cards. The user picks one at
+     /apps/settings/card-styles; colours and patterns never change — ONLY the
+     interaction differs. #2 is `.card-fx-tilt` above (the shipped original). */
+
+  /* 1 · Classic lift — the standard elevated hover card: rise + soft shadow. */
+  .card-fx-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card-fx-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 34px -16px rgba(15, 23, 35, 0.3);
+  }
+
+  /* 3 · Glow ring — stationary; the edge lights up with a soft primary halo. */
+  .card-fx-glow {
+    transition: box-shadow 0.25s ease;
+  }
+  .card-fx-glow:hover {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--primary) 55%, transparent),
+      0 10px 32px -12px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+
+  /* 4 · Sheen sweep — a light band sweeps left→right (the search-shimmer
+     vocabulary applied to cards) with a gentle rise. */
+  .card-fx-sweep {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease;
+  }
+  .card-fx-sweep::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: linear-gradient(
+      105deg,
+      transparent 38%,
+      rgba(255, 255, 255, 0.5) 50%,
+      transparent 62%
+    );
+    transform: translateX(-130%);
+  }
+  .card-fx-sweep:hover {
+    transform: translateY(-2px);
+  }
+  .card-fx-sweep:hover::after {
+    transform: translateX(130%);
+    transition: transform 0.6s ease;
+  }
+
+  /* 5 · Media zoom — the card grows a touch while its media band zooms in. */
+  .card-fx-zoom {
+    transition: transform 0.25s ease;
+  }
+  .card-fx-zoom:hover {
+    transform: scale(1.025);
+  }
+  .card-fx-zoom .media-placeholder > * {
+    transition: transform 0.35s ease;
+  }
+  .card-fx-zoom:hover .media-placeholder > * {
+    transform: scale(1.08);
+  }
+
+  /* 6 · Tonal press — flat (the most Siba-native): the pad shifts a tonal step
+     on hover and dips on press. No shadow, no motion in space. */
+  .card-fx-press {
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+  .card-fx-press:hover {
+    background-color: var(--surface-high);
+  }
+  .card-fx-press:active {
+    transform: scale(0.985);
+  }
+
+  /* Glassmorphism for floating surfaces — blur, not shadow. */
+  .glass {
+    background-color: color-mix(in srgb, var(--surface-lowest) 78%, transparent);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid color-mix(in srgb, var(--outline) 55%, transparent);
+  }
+
+  /* ---- Gold trim accents. ---- */
+  .gold-rule {
+    height: 2px;
+    border: 0;
+    border-radius: 2px;
+    background-image: linear-gradient(90deg, transparent, var(--gold) 18%, var(--gold-light) 50%, var(--gold) 82%, transparent);
+  }
+  .gold-underline {
+    position: relative;
+  }
+  .gold-underline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -7px;
+    width: 32px;
+    height: 3px;
+    border-radius: 3px;
+    background-image: linear-gradient(90deg, var(--gold-light), var(--gold));
+  }
+  .gold-chip {
+    background-image: linear-gradient(135deg, rgba(230, 207, 145, 0.28), rgba(184, 148, 63, 0.16));
+    color: var(--gold-deep);
+    border: 1px solid rgba(184, 148, 63, 0.45);
+  }
+
+  /* ---- Page carpets ----
+     Barely-there full-bleed tonal washes that give sibling settings pages a
+     distinguishable hue while staying in the signature blue family. Tints mix
+     into the surface tokens, so every theme adapts. Flat — colour only. */
+
+  /* My account — the brighter azure end of the family, glowing from top-right. */
+  .carpet-account {
+    background:
+      radial-gradient(90% 55% at 100% 0%, color-mix(in srgb, var(--primary-from) 7%, transparent) 0%, transparent 62%),
+      linear-gradient(180deg, color-mix(in srgb, var(--primary-from) 4%, var(--surface-low)) 0%, var(--surface-low) 55%);
+  }
+
+  /* Organization — the steel/navy end, settling from top-left. */
+  .carpet-organization {
+    background:
+      radial-gradient(90% 55% at 0% 0%, color-mix(in srgb, var(--accent) 6%, transparent) 0%, transparent 62%),
+      linear-gradient(180deg, color-mix(in srgb, var(--primary-to) 5%, var(--surface-low)) 0%, var(--surface-low) 55%);
+  }
+
+  /* Textured app canvas — faint diagonal-line motif over the surface colour. */
+  .app-textured {
+    background-repeat: no-repeat;
+    background-size: 240%;
+    background-position: center;
+    background-image:
+      linear-gradient(90deg, transparent 0%, transparent 88%, rgba(31, 159, 224, 0.05) 88%, rgba(31, 159, 224, 0.05) 93%, transparent 93%, transparent 100%),
+      linear-gradient(135deg, transparent 0%, transparent 83%, rgba(31, 159, 224, 0.05) 83%, rgba(31, 159, 224, 0.05) 91%, transparent 91%, transparent 100%),
+      linear-gradient(0deg, transparent 0%, transparent 43%, rgba(31, 159, 224, 0.05) 43%, rgba(31, 159, 224, 0.05) 50%, transparent 50%, transparent 100%),
+      linear-gradient(135deg, transparent 0%, transparent 16%, rgba(31, 159, 224, 0.05) 16%, rgba(31, 159, 224, 0.05) 56%, transparent 56%, transparent 100%),
+      linear-gradient(90deg, var(--surface), var(--surface));
+    background-attachment: fixed;
+  }
+  .dark .app-textured {
+    background-image:
+      linear-gradient(90deg, transparent 0%, transparent 88%, rgba(96, 165, 250, 0.04) 88%, rgba(96, 165, 250, 0.04) 93%, transparent 93%, transparent 100%),
+      linear-gradient(135deg, transparent 0%, transparent 83%, rgba(96, 165, 250, 0.04) 83%, rgba(96, 165, 250, 0.04) 91%, transparent 91%, transparent 100%),
+      linear-gradient(0deg, transparent 0%, transparent 43%, rgba(96, 165, 250, 0.04) 43%, rgba(96, 165, 250, 0.04) 50%, transparent 50%, transparent 100%),
+      linear-gradient(135deg, transparent 0%, transparent 16%, rgba(96, 165, 250, 0.04) 16%, rgba(96, 165, 250, 0.04) 56%, transparent 56%, transparent 100%),
+      linear-gradient(90deg, var(--surface), var(--surface));
+    background-attachment: fixed;
+  }
+
+  /*
+  /* ── The navigation rail's own surface ───────────────────────────────────
+     `.rail-surface` is the rail's material. It is its own class instead of the
+     rail sharing `.app-textured` with the content canvas because the two no
+     longer want the same colour: the rail reads --rail-bg, the canvas reads
+     --content-bg, and a user can recolour either one independently.
+
+     It also removes a real fragility. While the rail borrowed `.app-textured`,
+     every theme's rail rule had to out-specify AND out-order that class on the
+     same element, so adding a theme meant getting a selector-specificity puzzle
+     right or silently painting the wrong colour. Now each theme states its rail
+     material once, on one class, and declaration order stops mattering.
+
+     Light and Slate keep the faint diagonal wash over their tint. */
+  .rail-surface {
+    background-color: var(--rail-bg);
+    background-repeat: no-repeat;
+    background-size: 240%;
+    background-position: center;
+    background-attachment: fixed;
+    background-image:
+      linear-gradient(90deg, transparent 0%, transparent 88%, rgba(31, 159, 224, 0.05) 88%, rgba(31, 159, 224, 0.05) 93%, transparent 93%, transparent 100%),
+      linear-gradient(135deg, transparent 0%, transparent 83%, rgba(31, 159, 224, 0.05) 83%, rgba(31, 159, 224, 0.05) 91%, transparent 91%, transparent 100%),
+      linear-gradient(0deg, transparent 0%, transparent 43%, rgba(31, 159, 224, 0.05) 43%, rgba(31, 159, 224, 0.05) 50%, transparent 50%, transparent 100%),
+      linear-gradient(135deg, transparent 0%, transparent 16%, rgba(31, 159, 224, 0.05) 16%, rgba(31, 159, 224, 0.05) 56%, transparent 56%, transparent 100%);
+  }
+
+  /*
+    Radial Dark's rail — the SibaBrokerage module-bar ramp from its LeftBar.tsx:
+    a top-left radial that bands from near-black navy through steel to blue at
+    the foot. It gives the rail brand structure in dark mode instead of one more
+    slab of slate, and it is what the theme is now NAMED for.
+
+    Every stop is the brokerage colour mixed 34% into #0a0e15, the dark canvas.
+    The banding and hue are the brokerage's, but the ramp is pulled into this
+    theme's palette: the top-left stop lands within a few points of the canvas
+    itself, so the rail reads as part of the same dark surface rather than a lit
+    panel beside it, and only lifts to a restrained navy at the foot.
+
+    Re-mix the whole set together against the same base — the banding only reads
+    as one ramp if the stops keep their relative spacing.
+  */
+  .dark .rail-surface {
+    background-image: radial-gradient(
+      circle at top left,
+      rgb(8, 13, 30) 0%,
+      rgb(18, 19, 39) 4%,
+      rgb(16, 22, 47) 4%,
+      rgb(16, 22, 47) 39%,
+      rgb(15, 26, 55) 39%,
+      rgb(15, 26, 55) 45%,
+      rgb(13, 29, 62) 45%,
+      rgb(13, 29, 62) 69%,
+      rgb(12, 33, 70) 69%,
+      rgb(12, 33, 70) 71%,
+      rgb(10, 36, 77) 71%,
+      rgb(10, 36, 77) 75%,
+      rgb(9, 40, 85) 75%,
+      rgb(9, 40, 85) 79%,
+      rgb(7, 43, 92) 79%,
+      rgb(8, 40, 86) 100%
+    );
+    /* The wash above is sized at 240% and pinned to the viewport. This ramp has
+       to measure the RAIL, or its colour bands land off-screen entirely. */
+    background-attachment: scroll;
+    background-position: 0 0;
+    background-size: 100% 100%;
+  }
+
+  /* Midnight is flat navy, Daylight is a plain white rail, Slate is flat cool
+     grey — all three drop the wash. Light keeps it. */
+  .midnight .rail-surface,
+  .daylight .rail-surface,
+  .slate .rail-surface {
+    background-image: none;
+  }
+
+  /*
+    A rail the USER coloured. The inline custom property has already changed
+    --rail-bg; this only has to switch off whichever material the theme was
+    painting on top of it. `html[...]` adds a third simple selector, so it wins
+    over every theme rule above without !important.
+  */
+  html[data-rail-custom="true"] .rail-surface {
+    background-image: none;
+  }
+
+  /*
+    The tonal tokens the rail's own children read — the search field, hover
+    rows, hairlines, the wordmark. On a DARK rail these must be translucent
+    white: left at their global values they are opaque slate, which punches flat
+    holes through the gradient instead of layering on it. Scoped to the rail;
+    the content area keeps the global palette.
+
+    Driven by --rail-ink rather than by the theme name, so a user who paints the
+    rail near-black while in the Light theme gets legible labels for free —
+    surfaceTokens() in lib/appearance.ts derives --rail-ink from the colour's
+    luminance.
+  */
+  .dark .rail-surface,
+  .midnight .rail-surface,
+  html[data-rail-custom="true"] .rail-surface {
+    --surface: transparent;
+    --surface-lowest: transparent;
+    --surface-low: rgba(255, 255, 255, 0.07);
+    --surface-high: rgba(255, 255, 255, 0.13);
+    --outline: var(--rail-line);
+    --ink: var(--rail-ink);
+    --ink-muted: var(--rail-ink-muted);
+    --foreground: var(--rail-ink);
+    --muted-foreground: var(--rail-ink-muted);
+    --input: rgba(255, 255, 255, 0.09);
+    --border: var(--rail-line);
+  }
+
+  /* Radial Dark lifts the rail's accent to a brighter azure: its ramp is dark
+     enough that #0d99f0 reads flat against it. */
+  .dark .rail-surface {
+    --link: #7cc4ff;
+    --primary: #58b6ff;
+    --primary-to: #8fb6e6;
+    --ring: #7cc4ff;
+  }
+
+  /* Midnight holds the signature blue everywhere, which is its whole point. */
+  .midnight .rail-surface {
+    --surface-low: rgba(255, 255, 255, 0.05);
+    --surface-high: rgba(255, 255, 255, 0.1);
+    --link: #0d99f0;
+    --primary: #0d99f0;
+    --primary-to: #337ab7;
+    --ring: #0d99f0;
+  }
+
+  /* A custom rail takes its tonal steps from the derived hover colour, so rows
+     stay visible whether the chosen colour is near-black or near-white. */
+  html[data-rail-custom="true"] .rail-surface {
+    --surface-low: var(--rail-hover);
+    --surface-high: var(--rail-hover);
+  }
+
+  /* ── The app bar ──────────────────────────────────────────────────────────
+     Glass by default: the bar is translucent over the content scrolling beneath
+     it, which is what keeps the shell reading as one surface. A user-set colour
+     turns the glass off — a translucent version of the colour you picked is not
+     the colour you picked. */
+  .appbar-surface {
+    background-color: color-mix(in srgb, var(--appbar-bg) 82%, transparent);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid color-mix(in srgb, var(--appbar-line) 70%, transparent);
+  }
+  html[data-appbar-custom="true"] .appbar-surface {
+    background-color: var(--appbar-bg);
+    backdrop-filter: none;
+    --ink: var(--appbar-ink);
+    --ink-muted: var(--appbar-ink-muted);
+    --foreground: var(--appbar-ink);
+    --muted-foreground: var(--appbar-ink-muted);
+    --surface-high: var(--appbar-hover);
+  }
+
+  /* ── The content canvas ─────────────────────────────────────────────────── */
+  .content-surface {
+    background-color: var(--content-bg);
+  }
+  /* A recoloured canvas re-derives the panel colour along with it (see
+     surfaceTokens): a card that kept its theme white on a dark custom canvas
+     would float free of the page instead of sitting on it. */
+  html[data-content-custom="true"] .content-surface {
+    --surface-lowest: var(--content-panel);
+    --card: var(--content-panel);
+    --popover: var(--content-panel);
+    --surface: var(--content-bg);
+    --surface-low: var(--content-bg);
+    --outline: var(--content-line);
+    --border: var(--content-line);
+    --ink: var(--content-ink);
+    --ink-muted: var(--content-ink-muted);
+    --foreground: var(--content-ink);
+    --muted-foreground: var(--content-ink-muted);
+    color: var(--content-ink);
+  }
+
+  /* Primary action — gradient, 1.02x hover, 0.98x press. Never a shadow. */
+  .btn-siba-primary {
+    background-image: linear-gradient(135deg, var(--color-primary-from), var(--color-primary-to));
+    color: #ffffff;
+    border-radius: var(--radius);
+    transition: transform 0.2s ease-out, filter 0.2s ease-out;
+  }
+  .btn-siba-primary:hover:not(:disabled) {
+    transform: scale(1.02);
+    filter: brightness(1.06);
+  }
+  .btn-siba-primary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn-siba-primary:disabled {
+    opacity: 0.3;
+    filter: grayscale(100%);
+  }
+
+  /*
+    ── Midnight ──────────────────────────────────────────────────────────────
+    Midnight rides on `.dark` (both classes go on <html> together), so it
+    inherits every `.dark *` rule and then replaces the motifs that belong to
+    Radial Dark specifically. Its rail material and rail accents live with the
+    other rail rules above, on `.rail-surface`; what is left here is the canvas.
+  */
+  .midnight .app-textured {
+    /* Flat navy — no diagonal wash. Depth in this theme comes from the surface
+       ramp, not from a motif. */
+    background-image: none;
+    background-color: var(--surface);
+  }
+
+  /*
+    ── Daylight ──────────────────────────────────────────────────────────────
+    The neutral light theme: flat white panels on a warm-grey canvas, hairline
+    neutral borders, no texture and no blue-tinted card edge. Everything that
+    decorates the default Light theme is switched off here — the accent is used
+    only as an accent.
+  */
+  .daylight .app-textured {
+    background-image: none;
+    background-color: var(--surface);
+  }
+  .daylight .siba-card {
+    /* No crosshatch, and the sanctioned card edge is neutral rather than a
+       28% primary tint. */
+    background-color: var(--surface-lowest);
+    background-image: none;
+    border: 1px solid var(--outline);
+  }
+  .daylight .glass-card {
+    /* Opaque, not glass: the canvas behind it is flat, so a blur has nothing to
+       refract and only softens the type. */
+    background-color: var(--surface-lowest);
+    backdrop-filter: none;
+    border-color: var(--outline);
+  }
+  .daylight .glass-card::before {
+    background-image: none;
+  }
+  .daylight .glass-card:hover {
+    background-color: var(--surface-lowest);
+    border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+
+  /* ── The wordmark's snake ─────────────────────────────────────────────────
+     A single bright highlight that travels left-to-right through the letters of
+     "Apps" once, on load, then leaves the word at its normal --link colour.
+
+     Painted with background-clip: text over a three-stop gradient that is 220%
+     as wide as the word: animating background-position slides the bright stop
+     across the glyphs, so the light appears to run THROUGH the letterforms
+     rather than over them. That is what makes it read as a snake rather than a
+     fade.
+
+     `animation-fill-mode: forwards` plus a final stop the same colour as the
+     text means the word is simply itself once the run finishes — nothing keeps
+     animating behind the page, and the rail costs nothing after the first
+     second. Honours prefers-reduced-motion below. */
+  .logo-snake {
+    background-image: linear-gradient(
+      100deg,
+      var(--link) 0%,
+      var(--link) 36%,
+      color-mix(in srgb, #ffffff 78%, var(--link)) 46%,
+      var(--primary) 54%,
+      var(--link) 64%,
+      var(--link) 100%
+    );
+    background-size: 220% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: logo-snake 1.5s var(--fluent-curve-decelerate) 0.15s 1 forwards;
+  }
+  @keyframes logo-snake {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -20% 0;
+    }
+  }
+
+  /* ── The assistant's entrance ─────────────────────────────────────────────
+     It arrives from the lower-right corner it is anchored to — travelling up
+     and left along the diagonal while it grows — and overshoots slightly before
+     settling. The overshoot is the whole character of it: a linear scale reads
+     as a panel appearing, an overshoot reads as one being tossed onto the page.
+
+     Written as an explicit keyframe set rather than tw-animate-css utilities
+     because a spring needs intermediate frames; `zoom-in-95` can only ease
+     between two. transform-origin sits at the corner the panel launches from,
+     so the growth traces the same diagonal as the travel. */
+  .assistant-pop {
+    transform-origin: bottom right;
+  }
+  .assistant-pop[data-state="open"] {
+    animation: assistant-pop-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .assistant-pop[data-state="closed"] {
+    animation: assistant-pop-out 160ms var(--fluent-curve-accelerate) both;
+  }
+  @keyframes assistant-pop-in {
+    0% {
+      opacity: 0;
+      transform: translate(28px, 28px) scale(0.82);
+    }
+    62% {
+      opacity: 1;
+      transform: translate(-5px, -5px) scale(1.03);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+  }
+  @keyframes assistant-pop-out {
+    from {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translate(22px, 22px) scale(0.9);
+    }
+  }
+
+  /* The assistant's purple frame. Purple and not the Siba blue on purpose: the
+     assistant is the one surface in the shell that is not the product talking,
+     and a thick ring in a colour used nowhere else says so before you read a
+     word of it. The ring is drawn as a border, not a shadow — this system is
+     flat, and a 2px border is a boundary rather than elevation. */
+  .assistant-frame {
+    border: 2px solid var(--assistant-edge);
+    background-color: var(--surface-lowest);
+  }
+  .assistant-frame-header {
+    background-image: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--assistant-edge) 16%, transparent),
+      transparent 70%
+    );
+    border-bottom: 1px solid color-mix(in srgb, var(--assistant-edge) 30%, transparent);
+  }
+
+  /* ── Icon-rail tooltips ───────────────────────────────────────────────────
+     Shown only in `icon` collapse mode, where the label is off-screen and the
+     tooltip IS the row's name. Gradient rather than the flat --primary of the
+     generic tooltip so it reads as part of the rail's own language. */
+  .rail-tip {
+    background-image: linear-gradient(135deg, var(--primary-from), var(--primary-to));
+    background-color: var(--primary-from);
+    color: #ffffff;
+    border: 1px solid color-mix(in srgb, #ffffff 26%, transparent);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-snake {
+      animation: none;
+      background-image: none;
+      color: var(--link);
+      -webkit-text-fill-color: currentColor;
+    }
+    .assistant-pop[data-state="open"],
+    .assistant-pop[data-state="closed"] {
+      animation-duration: 1ms;
+    }
+  }
+}
+
+/* Hide scrollbars (sidebar, palettes) while keeping scroll. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Same treatment, applied site-wide: the platform's default bars were showing on
+   the page itself and inside dialogs (the app detail modal in particular), and the
+   chunky Windows one with its arrow buttons sat badly against the design.
+
+   Scrolling itself is untouched — wheel, trackpad, keyboard, touch and
+   scroll-into-view all still work. Only the visible bar is removed.
+
+   Worth knowing: this also removes the position indicator, so a long panel no
+   longer signals that there is more content below. */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* legacy Edge / IE */
+}
+
+*::-webkit-scrollbar {
+  /* Chromium and Safari: no pseudo-element, no bar, no gutter. */
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* ---- Motion vocabulary (shared across the Siba apps). ---- */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in {
+  animation: fade-in 0.22s ease-out;
+}
+
+@keyframes slide-in-left {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+.animate-slide-in-left {
+  animation: slide-in-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-pop {
+  animation: pop-in 0.2s ease-out;
+}
+
+@keyframes dropdown-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-dropdown {
+  animation: dropdown-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes panel-out {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(28px); }
+}
+.animate-panel-in {
+  animation: panel-in 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+}
+.animate-panel-out {
+  animation: panel-out 0.2s ease-in forwards;
+}
+
+/* Notification reader — the incoming card enters from the side the swipe came
+   from, so moving forward and moving back are visibly different directions
+   rather than the same fade. Decelerate curve: it arrives and settles. */
+@keyframes card-in-from-right {
+  from { opacity: 0; transform: translateX(26px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes card-in-from-left {
+  from { opacity: 0; transform: translateX(-26px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.animate-card-in-right {
+  animation: card-in-from-right 0.22s var(--fluent-curve-decelerate);
+}
+.animate-card-in-left {
+  animation: card-in-from-left 0.22s var(--fluent-curve-decelerate);
+}
+
+/* Brand beacon — a very slow signal pulse. */
+@keyframes signal-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.1); }
+}
+.animate-signal-pulse {
+  animation: signal-pulse 3.6s ease-in-out infinite;
+}
+
+/* Rising entrance for page content. */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeInUp {
+  animation: fadeInUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Floaty — a slow vertical drift for the decorative testimonial background cards. */
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16px); }
+}
+.animate-floaty {
+  animation: floaty 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-floaty {
+    animation: none;
+  }
+}
+
+/* Marquee — logo strip slides left forever. The track holds two identical
+   copies of the logos; shifting by exactly -50% loops seamlessly. */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+/* Reverse twin — same loop, opposite direction, for stacked rows that should
+   drift past each other instead of moving in lockstep. */
+.animate-marquee-reverse {
+  animation: marquee 32s linear infinite reverse;
+}
+/* Pause on hover, and hold still for reduced-motion users. */
+.marquee-track:hover .animate-marquee,
+.marquee-track:hover .animate-marquee-reverse {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-reverse {
+    animation: none;
+  }
+}
+
+/* Countdown bar along the bottom edge of the ecosystem carousel's featured card.
+   It sweeps left to right over exactly one auto-advance interval, so reaching the
+   end and the carousel moving on are the same moment — the switch is telegraphed
+   instead of arriving unannounced.
+
+   Duration and play state are supplied inline from the carousel's own ROTATE_MS,
+   so the bar cannot drift out of step with what it predicts. Pausing is just
+   `animation-play-state`, which freezes the sweep where it stands on hover and
+   resumes from there rather than restarting.
+
+   scaleX rather than width: transforms are composited, so the sweep stays smooth
+   while the cards behind it are mid-transform, and it triggers no layout. */
+@keyframes card-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.animate-card-progress {
+  animation-name: card-progress;
+  animation-timing-function: linear;
+  /* `both` holds the bar full at the end, so it never blinks back to empty in the
+     gap between the sweep finishing and the next card mounting. */
+  animation-fill-mode: both;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The carousel doesn't auto-advance for these visitors, so there is nothing to
+     count down to. The component omits the bar entirely; this is the backstop. */
+  .animate-card-progress {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* Browser autofill on translucent dark fields — Chrome paints an opaque pale
+   background and forces the text dark, which flattens the glass look. The
+   100000s transition defers that background so it never actually paints, and
+   the text/caret stay white over the panel. */
+.ghost-autofill:-webkit-autofill,
+.ghost-autofill:-webkit-autofill:hover,
+.ghost-autofill:-webkit-autofill:focus,
+.ghost-autofill:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 100000s ease-in-out 0s;
+}
+
+/* Scroll reveal — landing sections settle in as they enter the viewport.
+   `useScrollReveal` adds `animate-in` once a section is ~15% visible.
+
+   The hidden state is deliberately scoped to `.js`, which the bootstrap script in
+   app/layout.tsx sets on <html> before first paint. Hiding content by default
+   would make it depend on JavaScript: the window before hydration, a bundle that
+   fails to load, or scripting turned off would all leave the page blank with the
+   copy sitting unseen in the HTML. Scoped this way, those cases render fully
+   visible and only the animation is lost. */
+.reveal-section {
+  transition:
+    opacity 1000ms ease-out,
+    transform 1000ms ease-out;
+}
+
+.js .reveal-section:not(.animate-in) {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+/* Content must never depend on the animation, so reduced-motion visitors get the
+   settled state outright. Declared after the rule above so it wins on order. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-section {
+    transition: none;
+  }
+
+  .js .reveal-section:not(.animate-in) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- Landing hero — the torch that passes over the headline (micro1.ai). ----
+   `HeroHeadline` writes --beam-x / --beam-y onto EACH line on mousemove, each
+   measured against that line's own box, because each line is its own background
+   box. Defaults centre the light so the paint is sane before the pointer
+   arrives and on touch, where mousemove never fires.
+
+   The light is painted INTO the glyphs and clipped to them. Two things it is
+   deliberately NOT: a gradient on a div (that lights a rectangle, and the eye
+   reads the box edges before the light) and a brighter duplicate of the text
+   clipped to a circle (two copies of one headline disagree about wrapping and
+   sub-pixel position, and that disagreement is visible as ghosting). */
+.hero-beam {
+  --beam-x: 50%;
+  --beam-y: 50%;
+  /* Big enough to cross a few letters at display size — a tight circle reads as
+     a magnifier rather than a torch. */
+  --beam-size: 260px;
+}
+
+/* Resting colour lives in --beam-base and is ALSO the gradient's outer stop, so
+   the moment the light switches on nothing jumps: the untouched parts of the
+   line are already exactly this colour. White is held slightly off 100% because
+   pure white has nowhere brighter to travel to — on the navy scrim the
+   difference is invisible until the torch arrives. */
+.hero-beam-line {
+  --beam-base: rgba(255, 255, 255, 0.82);
+  color: var(--beam-base);
+}
+
+.hero-beam-line--accent {
+  --beam-base: var(--color-landing-blue-light);
+}
+
+/* Clipping paint to text makes the glyphs transparent, so it is only safe where
+   the clip itself is supported — otherwise the headline would vanish. Applied on
+   hover only, which also means the resting headline is plain coloured text with
+   no compositing of any kind. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero-beam:hover .hero-beam-line {
+    background-image: radial-gradient(
+      circle var(--beam-size) at var(--beam-x) var(--beam-y),
+      #ffffff 0%,
+      #ffffff 14%,
+      var(--beam-base) 58%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* A light source chasing the pointer is exactly the motion this setting asks us
+   to drop. The headline is fully legible on its own, so the torch never lights. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-beam:hover .hero-beam-line {
+    background-image: none;
+    color: var(--beam-base);
+    -webkit-text-fill-color: var(--beam-base);
+  }
+}

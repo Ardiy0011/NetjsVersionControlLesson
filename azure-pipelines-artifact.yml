@@ -1,0 +1,91 @@
+# azure-pipelines-artifact.yml
+# Deployment-artifact build for the SIBA SaaS UI (Next.js 15 / Yarn).
+# Runs on the customers/siba/staging branch, builds the app, and publishes a
+# 'web' build artifact (a zipped, runnable Next.js app) for the Azure DevOps
+# RELEASE pipeline to deploy. Deployment itself lives in the Release pipeline;
+# this pipeline only produces the artifact.
+
+trigger:
+  branches:
+    include:
+      - customers/siba/staging
+
+# Artifact builds run on branch updates, not on PRs.
+pr: none
+
+# Build on Windows: this artifact ships node_modules to a Windows IIS/iisnode
+# host, so the platform-native Next SWC binary (@next/swc-win32-x64-msvc) must
+# be the one installed. A Linux agent would install the linux binary and Next
+# would try (and fail, EPERM) to download the win32 one at runtime on the VM.
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  NODE_VERSION: '20.x'
+  CI: 'true'
+  NEXT_TELEMETRY_DISABLED: '1'
+  YARN_CACHE_FOLDER: $(Pipeline.Workspace)/.yarn-cache
+
+steps:
+  - checkout: self
+    displayName: 'Checkout'
+
+  - task: NodeTool@0
+    displayName: 'Use Node $(NODE_VERSION)'
+    inputs:
+      versionSpec: $(NODE_VERSION)
+
+  # Injects an OAuth token into .npmrc so the private @sibaui feed restores.
+  - task: npmAuthenticate@0
+    displayName: 'Authenticate to @sibaui Azure Artifacts feed'
+    inputs:
+      workingFile: '.npmrc'
+
+  - task: Cache@2
+    displayName: 'Cache Yarn packages'
+    inputs:
+      key: 'yarn | "$(Agent.OS)" | yarn.lock'
+      restoreKeys: 'yarn | "$(Agent.OS)"'
+      path: $(YARN_CACHE_FOLDER)
+
+  - script: yarn install
+    displayName: 'Install dependencies'
+
+  - script: yarn build
+    displayName: 'Build (next build)'
+
+  # Stage what the iisnode-hosted custom server (server.js) needs at runtime.
+  # node_modules is shipped so the Release pipeline needs no feed auth and no
+  # install step at deploy time. .next/cache is excluded (build-only, large).
+  # server.js = custom Next server for iisnode; web.config = IIS/iisnode config.
+  - task: CopyFiles@2
+    displayName: 'Stage runnable app'
+    inputs:
+      SourceFolder: '$(Build.SourcesDirectory)'
+      Contents: |
+        .next/**
+        !.next/cache/**
+        public/**
+        node_modules/**
+        package.json
+        yarn.lock
+        next.config.ts
+        server.js
+        web.config
+      TargetFolder: '$(Build.ArtifactStagingDirectory)/app'
+
+  - task: ArchiveFiles@2
+    displayName: 'Zip artifact'
+    inputs:
+      rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/app'
+      includeRootFolder: false
+      archiveType: 'zip'
+      archiveFile: '$(Build.ArtifactStagingDirectory)/web.zip'
+      replaceExistingArchive: true
+
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publish artifact: web'
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)/web.zip'
+      ArtifactName: 'web'
+      publishLocation: 'Container'

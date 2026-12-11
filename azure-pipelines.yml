@@ -1,0 +1,61 @@
+# azure-pipelines.yml
+# Build Validation for the SIBA SaaS UI apps (Next.js 15 / Yarn).
+# Authenticates to the private @sibaui Azure Artifacts feed, then installs + builds.
+#
+# The PR gate is wired as a Branch Policy (not the pr: trigger below):
+#   Project Settings -> Repos -> <repo> -> Branches -> main -> Branch policies
+#   -> Build Validation -> +Add -> select this pipeline -> Required.
+
+trigger:
+  branches:
+    include:
+      - main
+      - customers/siba/staging
+
+pr:
+  branches:
+    include:
+      - main
+      - customers/siba/staging
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  NODE_VERSION: '20.x'
+  CI: 'true'
+  NEXT_TELEMETRY_DISABLED: '1'
+  YARN_CACHE_FOLDER: $(Pipeline.Workspace)/.yarn-cache
+
+steps:
+  - checkout: self
+    displayName: 'Checkout (pre-merged PR)'
+
+  - task: NodeTool@0
+    displayName: 'Use Node $(NODE_VERSION)'
+    inputs:
+      versionSpec: $(NODE_VERSION)
+
+  # Injects an OAuth token into the repo's .npmrc so the private @sibaui feed
+  # (core / siba-templates-library / theme-library) restores without a stored PAT.
+  - task: npmAuthenticate@0
+    displayName: 'Authenticate to @sibaui Azure Artifacts feed'
+    inputs:
+      workingFile: '.npmrc'
+
+  - task: Cache@2
+    displayName: 'Cache Yarn packages'
+    inputs:
+      key: 'yarn | "$(Agent.OS)" | yarn.lock'
+      restoreKeys: 'yarn | "$(Agent.OS)"'
+      path: $(YARN_CACHE_FOLDER)
+
+  - script: yarn install
+    displayName: 'Install dependencies'
+
+  - script: yarn lint
+    displayName: 'Lint'
+    continueOnError: 'true'
+
+  - script: yarn build
+    displayName: 'Build (next build)'

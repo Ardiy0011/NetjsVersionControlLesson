@@ -1,0 +1,42 @@
+<svg width="400" height="400" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7fe3ff" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#0d7fc4" stop-opacity="0.35"/>
+    </linearGradient>
+    <radialGradient id="badgeGrad" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#eafcff"/>
+      <stop offset="45%" stop-color="#5cd3ff"/>
+      <stop offset="100%" stop-color="#0d7fc4"/>
+    </radialGradient>
+    <filter id="softGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3.2" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="bigGlow" x="-150%" y="-150%" width="400%" height="400%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- shield glow halo -->
+  <path d="M100 38 C100 38 132 49 148 55 L148 97 C148 134 127 160 100 172 C73 160 52 134 52 97 L52 55 C68 49 100 38 100 38 Z"
+        fill="#3fd0ff" opacity="0.22" filter="url(#bigGlow)"/>
+
+  <!-- shield body -->
+  <path d="M100 38 C100 38 132 49 148 55 L148 97 C148 134 127 160 100 172 C73 160 52 134 52 97 L52 55 C68 49 100 38 100 38 Z"
+        fill="url(#shieldGrad)" stroke="#5cd8ff" stroke-width="3" stroke-linejoin="round" filter="url(#softGlow)"/>
+
+  <!-- badge halo -->
+  <circle cx="100" cy="96" r="27" fill="#3fd0ff" opacity="0.3" filter="url(#bigGlow)"/>
+
+  <!-- badge circle -->
+  <circle cx="100" cy="96" r="21" fill="url(#badgeGrad)" stroke="#eafcff" stroke-width="1" stroke-opacity="0.6" filter="url(#softGlow)"/>
+
+</svg>
