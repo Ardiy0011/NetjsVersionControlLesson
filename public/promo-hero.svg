@@ -1,0 +1,28 @@
+<svg width="480" height="260" viewBox="0 0 480 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pbg" x1="0" y1="0" x2="480" y2="260" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#16a6e8"/>
+      <stop offset="1" stop-color="#337ab7"/>
+    </linearGradient>
+    <linearGradient id="pcard" x1="240" y1="55" x2="240" y2="205" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f4f6fa"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="260" fill="url(#pbg)"/>
+  <circle cx="420" cy="36" r="96" fill="#ffffff" opacity="0.08"/>
+  <circle cx="52" cy="236" r="74" fill="#ffffff" opacity="0.06"/>
+  <!-- floating dashboard card -->
+  <rect x="150" y="55" width="250" height="150" rx="16" fill="url(#pcard)"/>
+  <rect x="172" y="76" width="96" height="11" rx="5.5" fill="#33373d" opacity="0.9"/>
+  <rect x="172" y="94" width="150" height="7" rx="3.5" fill="#6c7682" opacity="0.5"/>
+  <!-- chart bars -->
+  <rect x="174" y="152" width="20" height="34" rx="4" fill="#16a6e8"/>
+  <rect x="202" y="132" width="20" height="54" rx="4" fill="#337ab7"/>
+  <rect x="230" y="142" width="20" height="44" rx="4" fill="#16a6e8"/>
+  <rect x="258" y="120" width="20" height="66" rx="4" fill="#337ab7"/>
+  <rect x="286" y="138" width="20" height="48" rx="4" fill="#16a6e8"/>
+  <!-- donut -->
+  <circle cx="352" cy="152" r="26" fill="none" stroke="#e8edf6" stroke-width="10"/>
+  <circle cx="352" cy="152" r="26" fill="none" stroke="#16a6e8" stroke-width="10" stroke-dasharray="112 60" stroke-linecap="round" transform="rotate(-90 352 152)"/>
+</svg>

@@ -1,0 +1,34 @@
+<svg width="480" height="260" viewBox="0 0 480 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="tbg" x1="0" y1="0" x2="480" y2="260" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#337ab7"/>
+      <stop offset="1" stop-color="#16a6e8"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="260" fill="url(#tbg)"/>
+  <circle cx="64" cy="40" r="84" fill="#ffffff" opacity="0.07"/>
+  <circle cx="432" cy="234" r="70" fill="#ffffff" opacity="0.06"/>
+  <!-- card -->
+  <rect x="150" y="52" width="252" height="156" rx="16" fill="#ffffff"/>
+  <rect x="172" y="72" width="72" height="10" rx="5" fill="#33373d" opacity="0.9"/>
+  <rect x="336" y="70" width="46" height="16" rx="8" fill="#16a6e8" opacity="0.16"/>
+  <rect x="345" y="75" width="28" height="6" rx="3" fill="#16a6e8"/>
+  <!-- calendar grid: 5 cols x 3 rows -->
+  <g>
+    <rect x="172" y="100" width="30" height="22" rx="5" fill="#e8edf6"/>
+    <rect x="216" y="100" width="30" height="22" rx="5" fill="#e8edf6"/>
+    <rect x="260" y="100" width="30" height="22" rx="5" fill="#16a6e8"/>
+    <rect x="304" y="100" width="30" height="22" rx="5" fill="#e8edf6"/>
+    <rect x="348" y="100" width="30" height="22" rx="5" fill="#e8edf6"/>
+    <rect x="172" y="130" width="30" height="22" rx="5" fill="#e8edf6"/>
+    <rect x="216" y="130" width="30" height="22" rx="5" fill="#337ab7"/>
+    <rect x="260" y="130" width="30" height="22" rx="5" fill="#e8edf6"/>
+    <rect x="304" y="130" width="30" height="22" rx="5" fill="#e8edf6"/>
+    <rect x="348" y="130" width="30" height="22" rx="5" fill="#16a6e8"/>
+    <rect x="172" y="160" width="30" height="22" rx="5" fill="#e8edf6"/>
+    <rect x="216" y="160" width="30" height="22" rx="5" fill="#e8edf6"/>
+    <rect x="260" y="160" width="30" height="22" rx="5" fill="#e8edf6"/>
+    <rect x="304" y="160" width="30" height="22" rx="5" fill="#337ab7"/>
+    <rect x="348" y="160" width="30" height="22" rx="5" fill="#e8edf6"/>
+  </g>
+</svg>
