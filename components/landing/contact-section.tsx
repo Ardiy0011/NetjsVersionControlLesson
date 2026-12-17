@@ -11,7 +11,7 @@ import { ROUTES, asset } from "@/services/service";
    backdrop, brightening on focus. `ghost-autofill` (globals.css) keeps Chrome's
    autofill from repainting the field pale with dark text. */
 const GHOST_INPUT =
-  "ghost-autofill w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3.5 text-sm text-white placeholder:text-white/45 transition-colors duration-200 focus:border-landing-blue focus:bg-white/[0.1] focus:outline-none";
+  "ghost-autofill w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm text-white placeholder:text-white/45 transition-colors duration-200 focus:border-landing-blue focus:bg-white/[0.1] focus:outline-none";
 
 /* The left-prefixed icon inside a ghost input (vertically centred). */
 const GHOST_ICON =
@@ -87,7 +87,7 @@ export function ContactSection() {
     <section
       id="contact"
       ref={ref}
-      className={`relative isolate overflow-hidden bg-landing-navy px-4 py-20 sm:px-6 md:px-8 md:py-8 ${reveal}`}
+      className={`relative isolate overflow-hidden bg-landing-navy px-4 py-12 sm:px-6 md:px-8 md:py-6 ${reveal}`}
     >
       <Image
         src={asset("/glow.png")}
@@ -101,7 +101,7 @@ export function ContactSection() {
           letting the background image show through. */}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-landing-navy/60 via-landing-navy/10 to-transparent" />
 
-      <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-2 lg:gap-16">
         {/* Left — pitch + quick contact. */}
         <div>
           <div className="mb-4 text-xs font-bold tracking-[0.22em] text-landing-blue-light uppercase">
@@ -117,7 +117,7 @@ export function ContactSection() {
             to you with the right plan — usually within one business day.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-6 flex flex-wrap items-center gap-4">
             <Button
               asChild
               className="h-12 rounded-full border-0 bg-landing-blue px-7 text-sm font-semibold text-white shadow-[0_12px_28px_-12px_rgba(13,153,240,0.7)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-landing-blue-dark"
@@ -137,7 +137,7 @@ export function ContactSection() {
             </a>
           </div>
 
-          <ul className="mt-10 space-y-4 text-sm text-white/80">
+          <ul className="mt-6 space-y-4 text-sm text-white/80">
             <li className="flex items-center gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-landing-blue-light">
                 <MapPin className="h-4 w-4" />
@@ -147,10 +147,10 @@ export function ContactSection() {
           </ul>
         </div>
         {/* Right — translucent form panel. */}
-        <div className="rounded-3xl border border-white/12 bg-white/[0.06] p-6 backdrop-blur-2xl sm:p-8 md:p-10">
-          <h3 className="font-display mb-6 text-xl font-bold text-white">Contact Us</h3>
-          <form onSubmit={handleContactSubmit} className="flex flex-col gap-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-3xl border border-white/12 bg-white/[0.06] p-6 backdrop-blur-2xl sm:p-6 md:p-7">
+          <h3 className="font-display mb-4 text-xl font-bold text-white">Contact Us</h3>
+          <form onSubmit={handleContactSubmit} className="flex flex-col gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div className="relative">
                 <UserRound className={GHOST_ICON} />
                 <input
@@ -205,9 +205,9 @@ export function ContactSection() {
             </div>
 
             <div className="relative">
-              <MessageSquare className="pointer-events-none absolute top-4 left-3.5 h-4 w-4 text-white/45" />
+              <MessageSquare className="pointer-events-none absolute top-3 left-3.5 h-4 w-4 text-white/45" />
               <textarea
-                rows={4}
+                rows={3}
                 required
                 placeholder="Message"
                 aria-label="Message"
@@ -239,7 +239,7 @@ export function ContactSection() {
             <Button
               type="submit"
               disabled={contactSubmitting || contactSent}
-              className="mt-1 h-12 w-full rounded-full border-0 bg-white text-sm font-semibold text-landing-navy transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/90 disabled:opacity-80"
+              className="mt-1 h-11 w-full rounded-full border-0 bg-white text-sm font-semibold text-landing-navy transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/90 disabled:opacity-80"
             >
               {contactSubmitting ? (
                 <>
@@ -260,7 +260,7 @@ export function ContactSection() {
             </Button>
 
             {/* Company note — reassures the visitor about how their details are handled. */}
-            <p className="mt-2 text-center text-xs leading-relaxed text-white/50">
+            <p className="mt-1 text-center text-xs leading-relaxed text-white/50">
               At Siba Apps, your privacy matters. Anything you share stays internal, confidential
               and secure — we&apos;ll only use it to respond to your enquiry.
             </p>
