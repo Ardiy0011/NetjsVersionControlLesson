@@ -31,7 +31,8 @@ const nextConfig: NextConfig = {
   // Dev only: in production IIS owns / (it belongs to the parent site, not this
   // app) and server.js normalizes incoming URLs into basePath instead.
   async redirects() {
-    if (process.env.NODE_ENV !== "development") return [];
+    // Also on Vercel, where nothing else owns / and the bare domain would 404.
+    if (process.env.NODE_ENV !== "development" && !process.env.VERCEL) return [];
     return [
       { source: "/", destination: "/sibaapps", basePath: false, permanent: false },
     ];
