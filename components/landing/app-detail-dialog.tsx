@@ -14,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getLandingIcon } from "./landing-icons";
 import { accentStyleForIndex } from "./landing-accents";
+import { getLandingAppImage } from "./landing-app-assets";
 
 /* Details for one ecosystem app, opened from the info button on its carousel card.
 
@@ -31,9 +32,8 @@ export function AppDetailDialog({
   onOpenChange,
 }: {
   app: LandingApp | null;
-  /* The app's position in the carousel. The palette is cycled by position, so the
-     dialog needs the same index the card used or it would open in a different
-     colour than the card the visitor just clicked. */
+  /* The app's catalog position keeps its dialog accent stable as the carousel
+     rotates. */
   accentIndex: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -42,6 +42,7 @@ export function AppDetailDialog({
 
   const Icon = getLandingIcon(app.iconKey);
   const accent = accentStyleForIndex(accentIndex);
+  const imageSrc = getLandingAppImage(app);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -70,10 +71,10 @@ export function AppDetailDialog({
         </div>
 
         <div className="space-y-6 px-6 pt-2 pb-6">
-          {app.cardImageUrl ? (
+          {imageSrc ? (
             <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-landing-line">
               <Image
-                src={app.cardImageUrl}
+                src={imageSrc}
                 alt={`${app.title} in Siba Apps`}
                 fill
                 sizes="(max-width: 640px) 100vw, 576px"

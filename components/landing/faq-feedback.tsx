@@ -75,9 +75,9 @@ export function FaqFeedback({
   }
 
   return (
-    <div className={`border-t border-landing-line/70 pt-4 ${className}`}>
+    <div className={`border-t border-white/10 pt-4 ${className}`}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <span className="text-xs font-semibold text-landing-ink">
+        <span className="text-xs font-semibold text-slate-300">
           {locked ? "Thanks for the feedback" : "Was this helpful?"}
         </span>
 
@@ -106,7 +106,7 @@ export function FaqFeedback({
       </div>
 
       {error ? (
-        <p role="alert" className="mt-2 text-xs text-red-600">
+        <p role="alert" className="mt-2 text-xs text-red-300">
           {error}
         </p>
       ) : null}
@@ -137,14 +137,14 @@ function VoteButton({
   // visitor can still read both tallies, they just can't change their answer.
   const selectedTone =
     tone === "positive"
-      ? "border-emerald-300 bg-emerald-50 text-emerald-700"
-      : "border-rose-300 bg-rose-50 text-rose-700";
+      ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-200"
+      : "border-rose-400/30 bg-rose-500/10 text-rose-200";
 
   const state = selected
     ? selectedTone
     : locked
-      ? "border-landing-line bg-white text-landing-muted opacity-60"
-      : "border-landing-line bg-white text-landing-ink hover:border-landing-blue hover:text-landing-blue";
+      ? "border-white/10 bg-white/[0.03] text-slate-500 opacity-60"
+      : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-sky-400/40 hover:bg-sky-500/10 hover:text-white";
 
   return (
     <button

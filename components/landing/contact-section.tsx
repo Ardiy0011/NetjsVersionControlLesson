@@ -87,7 +87,7 @@ export function ContactSection() {
     <section
       id="contact"
       ref={ref}
-      className={`relative isolate overflow-hidden bg-landing-navy px-4 py-20 sm:px-6 md:px-8 md:py-8 ${reveal}`}
+      className={`relative isolate overflow-hidden bg-landing-navy px-4 py-20 sm:px-6 md:px-8 ${reveal}`}
     >
       <Image
         src={asset("/glow.png")}
