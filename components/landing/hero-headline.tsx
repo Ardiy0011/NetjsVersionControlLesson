@@ -23,8 +23,8 @@ import { useCallback, useRef } from "react";
  * measured against its own rect — a single shared coordinate space would put the
  * light in the wrong place on the second line.
  *
- * Layout, spacing and alignment are the hero's original; this component exists
- * only to carry the light.
+ * The hero owns content placement; this component keeps the single-copy headline
+ * and carries the cursor-tracked light.
  */
 export function HeroHeadline() {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -46,7 +46,7 @@ export function HeroHeadline() {
     <h1
       ref={ref}
       onMouseMove={track}
-      className="font-display hero-beam animate-fadeInUp mb-5 max-w-3xl text-4xl leading-[1.05] font-extrabold text-balance sm:text-6xl lg:text-7xl"
+      className="font-display hero-beam animate-fadeInUp mb-0 max-w-3xl text-4xl leading-[1.05] font-extrabold tracking-[-0.025em] text-balance sm:text-5xl lg:text-5xl xl:text-6xl"
       style={{ animationDelay: "0.2s", animationFillMode: "backwards" }}
     >
       {/* `block` rather than a <br />: an inline span that wraps is painted as
@@ -55,7 +55,7 @@ export function HeroHeadline() {
       <span data-beam-line className="hero-beam-line block">
         One Platform.
       </span>
-      <span data-beam-line className="hero-beam-line hero-beam-line--accent block">
+      <span data-beam-line className="hero-beam-line hero-beam-line--accent block lg:whitespace-nowrap">
         Every Business Operation.
       </span>
     </h1>

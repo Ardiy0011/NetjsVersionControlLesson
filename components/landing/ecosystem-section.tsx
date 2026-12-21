@@ -8,13 +8,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppDetailDialog } from "./app-detail-dialog";
+import { getLandingAppImage } from "./landing-app-assets";
 import { getLandingIcon } from "./landing-icons";
-import { accentStyleForIndex } from "./landing-accents";
 import { asset } from "@/services/service";
-
-/* Card accents come from the shared house palette in ./landing-accents and are
-   cycled by position — purple, navy, blue, repeating. Apps no longer carry their
-   own colours; see that file for why. */
 
 /* How long the featured card holds before the carousel advances. The countdown
    ring reads its duration from this same constant, so the ring can never finish
@@ -85,7 +81,7 @@ export function EcosystemSection({ apps }: { apps: LandingApp[] }) {
     <section
       id="products"
       ref={ref}
-      className={`relative isolate overflow-hidden bg-landing-mist px-4 py-16 sm:px-6 md:px-8 md:py-8 ${reveal}`}
+      className={`relative isolate overflow-hidden bg-landing-mist px-4 py-16 sm:px-6 md:px-8 md:py-20 ${reveal}`}
     >
       {/* Section background image, with a mist scrim so the cards stay legible. */}
       <Image
@@ -127,8 +123,8 @@ export function EcosystemSection({ apps }: { apps: LandingApp[] }) {
             if (d < -n / 2) d += n;
             const isActive = d === 0;
             const depth = Math.abs(d);
-            const accent = accentStyleForIndex(i);
             const Icon = getLandingIcon(app.iconKey);
+            const imageSrc = getLandingAppImage(app);
 
             return (
               <article
@@ -138,28 +134,33 @@ export function EcosystemSection({ apps }: { apps: LandingApp[] }) {
                 aria-label={`${i + 1} of ${n}`}
                 onClick={() => !isActive && setActive(i)}
                 style={{
-                  transform: `translate(-50%, -50%) translateX(${d * 56}%) scale(${1 - depth * 0.12}) rotateY(${d * -9}deg)`,
+                  transform: `translate(-50%, -50%) translateX(${d * 49}%) scale(${1 - depth * 0.12}) rotateY(${d * -9}deg)`,
                   opacity: depth > 2 ? 0 : isActive ? 1 : depth === 1 ? 0.9 : 0.7,
                   filter: isActive ? "none" : `blur(${depth === 1 ? 0.5 : 1.5}px)`,
                   zIndex: 30 - depth * 10,
                   pointerEvents: depth > 2 ? "none" : "auto",
                 }}
-                className={`absolute top-1/2 left-1/2 w-[280px] overflow-hidden rounded-[1.75rem] bg-white shadow-[0_40px_80px_-30px_rgba(4,14,30,0.45)] transition-all duration-700 ease-out will-change-transform sm:w-[340px] ${
-                  isActive ? "cursor-default" : "cursor-pointer"
+                className={`absolute top-1/2 left-1/2 w-[280px] overflow-hidden rounded-3xl border bg-white transition-all duration-700 ease-out will-change-transform sm:w-[340px] ${
+                  isActive
+                    ? "cursor-default border-[#bfd0e3] shadow-[0_32px_72px_-34px_rgba(11,31,58,0.48),0_0_0_1px_rgba(37,99,235,0.08)]"
+                    : "cursor-pointer border-white/80 shadow-[0_22px_50px_-34px_rgba(11,31,58,0.36)]"
                 }`}
               >
                 {/* Card header — icon tile + app name / label, and (on the featured
                     card only) the button that opens this app's details. */}
                 <div className="flex items-center gap-3 px-5 pt-5">
                   <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
-                    style={accent}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d8e6f5] bg-[#eef5fc] text-[#245f9e]"
                   >
                     <Icon className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-bold text-landing-ink">{app.title}</div>
-                    <div className="truncate text-xs text-landing-muted">Siba Ecosystem</div>
+                    <div className="truncate text-[15px] leading-5 font-semibold tracking-tight text-landing-ink">
+                      {app.title}
+                    </div>
+                    <div className="truncate text-[10px] leading-4 font-medium tracking-[0.08em] text-landing-muted">
+                      Siba Ecosystem
+                    </div>
                   </div>
                   {isActive ? (
                     <button
@@ -178,12 +179,11 @@ export function EcosystemSection({ apps }: { apps: LandingApp[] }) {
                   ) : null}
                 </div>
 
-                {/* Image — the app's card art when an admin has uploaded one,
-                    otherwise the slate placeholder with icon + number watermark. */}
-                <div className="relative mx-5 mt-4 aspect-[4/3] overflow-hidden rounded-2xl bg-gradient-to-br from-[#64748b] to-[#334155]">
-                  {app.cardImageUrl ? (
+                {/* Image — the app's existing card art or a navy placeholder. */}
+                <div className="relative mx-5 mt-4 aspect-[4/3] overflow-hidden rounded-xl border border-[#e3eaf2] bg-gradient-to-br from-[#244f80] to-[#102b4c]">
+                  {imageSrc ? (
                     <Image
-                      src={app.cardImageUrl}
+                      src={imageSrc}
                       alt={`${app.title} in Siba Apps`}
                       fill
                       sizes="(max-width: 640px) 280px, 340px"
@@ -201,20 +201,14 @@ export function EcosystemSection({ apps }: { apps: LandingApp[] }) {
                       />
                     </>
                   )}
-                  <span className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-[#0b1f3a]/20 to-transparent" />
                 </div>
 
-                {/* Detail panel — the app's accent gradient. */}
-                <div className="relative mt-4 overflow-hidden px-6 py-6" style={accent}>
-                  <Icon
-                    aria-hidden
-                    className="pointer-events-none absolute -right-3 -bottom-3 h-24 w-24 text-white/10"
-                    strokeWidth={1.5}
-                  />
-                  <h3 className="relative mb-2 text-center text-lg font-bold text-white">
+                <div className="mt-4 border-t border-[#e8eef5] bg-[#f6f9fc] px-6 py-5">
+                  <h3 className="mb-1.5 text-left text-base leading-6 font-semibold tracking-tight text-landing-ink">
                     {app.title}
                   </h3>
-                  <p className="relative text-center text-[13px] leading-relaxed text-white/95 sm:text-sm">
+                  <p className="text-left text-[13px] leading-5 text-landing-muted sm:text-sm">
                     {app.tagline}
                   </p>
                 </div>
@@ -225,10 +219,10 @@ export function EcosystemSection({ apps }: { apps: LandingApp[] }) {
                     Left out for reduced-motion visitors, for whom the carousel
                     doesn't auto-advance and so there is nothing to count down to. */}
                 {isActive && !reducedMotion ? (
-                  <div className="absolute inset-x-0 bottom-0 h-1 bg-black/15">
+                  <div className="absolute inset-x-0 bottom-0 h-1 bg-[#dce8f5]">
                     <div
                       key={active}
-                      className="animate-card-progress h-full w-full origin-left bg-white/90"
+                      className="animate-card-progress h-full w-full origin-left bg-landing-blue"
                       style={{
                         animationDuration: `${ROTATE_MS}ms`,
                         animationPlayState: autoAdvancing ? "running" : "paused",
@@ -292,8 +286,7 @@ export function EcosystemSection({ apps }: { apps: LandingApp[] }) {
 
       <AppDetailDialog
         app={detailApp}
-        /* Same position the card used, so the dialog opens in the card's colour.
-           Matched on id rather than object identity: `apps` is refetched, and a
+        /* Matched on id rather than object identity: `apps` is refetched, and a
            new array of equal-but-not-identical objects would make indexOf miss. */
         accentIndex={apps.findIndex((a) => a.id === detailApp?.id)}
         open={detailApp !== null}

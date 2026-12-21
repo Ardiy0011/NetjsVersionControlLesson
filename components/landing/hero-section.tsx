@@ -5,11 +5,9 @@ import { HeroHeadline } from "@/components/landing/hero-headline";
 
 export function HeroSection() {
   return (
-    // ---- Hero — the product shot is the background of the whole section; content is
-    //      bottom-aligned over a dual scrim (vertical + horizontal), fading in on load. ----
-    <section className="relative isolate flex min-h-[92vh] items-end overflow-hidden bg-landing-navy">
+    <section className="relative isolate flex min-h-[92vh] items-center overflow-hidden bg-landing-navy">
       <Image
-        src={asset("/hero.png")}
+        src={asset("/siba-hero-tech.png")}
         alt=""
         aria-hidden
         fill
@@ -17,47 +15,43 @@ export function HeroSection() {
         sizes="100vw"
         className="absolute inset-0 -z-10 object-cover object-center"
       />
-      {/* Dual scrim — dark-to-light bottom-to-top so the copy sits on solid navy, and
-          dark-to-transparent left-to-right so the dashboard shot still reads through. */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-landing-navy via-landing-navy/70 to-landing-navy/30" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-landing-navy/90 via-landing-navy/30 to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-landing-navy via-landing-navy/85 to-landing-navy/45 lg:bg-gradient-to-r lg:from-landing-navy/95 lg:via-landing-navy/75 lg:to-landing-navy/20" />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-40 pb-20 sm:px-8 sm:pb-28 lg:px-10">
-        <p
-          className="animate-fadeInUp mb-4 text-xs font-semibold tracking-[0.25em] text-white/70 sm:text-sm"
-          style={{ animationDelay: "0.1s", animationFillMode: "backwards" }}
-        >
-          Welcome to Siba Apps
-        </p>
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-40 pb-16 sm:px-8 sm:pt-44 sm:pb-20 lg:px-10 lg:py-32">
+        <div className="flex max-w-3xl flex-col items-start justify-center">
+          <p
+            className="animate-fadeInUp mb-5 text-xs font-semibold tracking-[0.22em] text-white/75 sm:text-sm"
+            style={{ animationDelay: "0.1s", animationFillMode: "backwards" }}
+          >
+            Welcome to Siba Apps
+          </p>
 
-        {/* The headline, and nothing about the layout, is what changed here: it
-            moved into its own component only so it can carry the cursor-tracked
-            light. Same type, same spacing, same left alignment as before. */}
-        <HeroHeadline />
+          <HeroHeadline />
 
-        <p
-          className="animate-fadeInUp mt-5 mb-8 max-w-xl text-[15px] leading-relaxed text-white/70 sm:text-base"
-          style={{ animationDelay: "0.3s", animationFillMode: "backwards" }}
-        >
-          Run finance, insurance, HR, assets, analytics and more — all connected through one
-          intelligent platform.
-        </p>
+          <p
+            className="animate-fadeInUp mt-6 max-w-lg text-base leading-7 text-white/80"
+            style={{ animationDelay: "0.3s", animationFillMode: "backwards" }}
+          >
+            Run finance, insurance, HR, assets, analytics and more — all connected through one
+            intelligent platform.
+          </p>
 
-        <div
-          className="animate-fadeInUp flex flex-wrap items-center gap-x-7 gap-y-3 text-sm text-white/70"
-          style={{ animationDelay: "0.5s", animationFillMode: "backwards" }}
-        >
-          <div className="flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/25">
-              <Clock className="h-3 w-3" />
-            </span>
-            <span>Quick setup</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/25">
-              <Shield className="h-3 w-3" />
-            </span>
-            <span>Enterprise security</span>
+          <div
+            className="animate-fadeInUp mt-7 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm text-white/70"
+            style={{ animationDelay: "0.5s", animationFillMode: "backwards" }}
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-landing-blue-light/35 text-landing-blue-light">
+                <Clock className="h-3 w-3" />
+              </span>
+              <span>Quick setup</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-landing-blue-light/35 text-landing-blue-light">
+                <Shield className="h-3 w-3" />
+              </span>
+              <span>Enterprise security</span>
+            </div>
           </div>
         </div>
       </div>

@@ -40,7 +40,7 @@ export function TestimonialsSection() {
     //      Portraits are monogram placeholders — swap for real photos. ----
     <section
       ref={ref}
-      className={`relative isolate overflow-hidden bg-landing-navy px-4 py-16 sm:px-6 md:px-8 md:py-8 ${reveal}`}
+      className={`relative isolate overflow-hidden bg-landing-navy px-4 py-16 sm:px-6 md:px-8 md:py-20 ${reveal}`}
       aria-roledescription="carousel"
       aria-label="Customer testimonials"
     >

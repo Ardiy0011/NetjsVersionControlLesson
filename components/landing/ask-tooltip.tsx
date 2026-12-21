@@ -29,11 +29,11 @@ function AskField({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-landing-ink">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-slate-200">
         {label}
       </label>
       <div className="relative">
-        <Icon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-landing-muted" />
+        <Icon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-sky-300" />
         <input
           id={id}
           type={type}
@@ -41,7 +41,7 @@ function AskField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full rounded-xl border border-landing-line bg-landing-mist py-2.5 pr-3.5 pl-10 text-sm text-landing-ink placeholder:text-landing-muted transition-colors duration-200 focus:border-landing-blue focus:bg-white focus:outline-none"
+          className="w-full rounded-xl border border-white/10 bg-[#071426] py-2.5 pr-3.5 pl-10 text-sm text-white placeholder:text-slate-500 transition-colors duration-200 focus:border-sky-400/60 focus:bg-[#0b1b30] focus:outline-none"
         />
       </div>
     </div>
@@ -63,10 +63,10 @@ const ASK_PANEL_ORIGIN: Record<"top" | "bottom" | "left" | "right", string> = {
    edge is set inline so it keeps pointing at the button even when the panel is
    clamped away from it. */
 const ASK_CARET_POS: Record<"top" | "bottom" | "left" | "right", string> = {
-  top: "-bottom-1.5 border-r border-b border-landing-line bg-white",
-  bottom: "-top-1.5 border-0 bg-landing-blue",
-  left: "-right-1.5 border-t border-r border-landing-line bg-white",
-  right: "-left-1.5 border-b border-l border-landing-line bg-white",
+  top: "-bottom-1.5 border-r border-b border-white/10 bg-[#0b1b30]",
+  bottom: "-top-1.5 border-0 bg-[#0b1b30]",
+  left: "-right-1.5 border-t border-r border-white/10 bg-[#0b1b30]",
+  right: "-left-1.5 border-b border-l border-white/10 bg-[#0b1b30]",
 };
 
 export function AskTooltip() {
@@ -269,30 +269,30 @@ export function AskTooltip() {
                 aria-modal="false"
                 aria-labelledby="ask-title"
                 style={{ top: askPos.top, left: askPos.left, width: "min(86vw, 380px)" }}
-                className={`fixed z-[60] rounded-3xl border border-landing-line bg-white shadow-[0_40px_90px_-20px_rgba(4,14,30,0.55)] transition-all duration-300 ease-out ${ASK_PANEL_ORIGIN[askPlacement]} ${
+                className={`fixed z-[60] rounded-3xl border border-white/10 bg-[#0b1b30] text-white shadow-[0_40px_90px_-20px_rgba(0,0,0,0.72)] transition-all duration-300 ease-out ${ASK_PANEL_ORIGIN[askPlacement]} ${
                   askShown
                     ? "scale-100 opacity-100"
                     : "pointer-events-none scale-90 opacity-0"
                 }`}
               >
                 {/* Blue header band. */}
-                <div className="relative overflow-hidden rounded-t-3xl bg-gradient-to-br from-landing-blue to-landing-blue-dark px-6 py-5 text-left text-white">
+                <div className="relative overflow-hidden rounded-t-3xl border-b border-white/10 bg-gradient-to-br from-[#102744] to-[#0b1b30] px-6 py-5 text-left text-white">
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute -top-8 -right-6 h-32 w-32 rounded-full bg-white/15 blur-2xl"
+                    className="pointer-events-none absolute -top-8 -right-6 h-32 w-32 rounded-full bg-sky-400/10 blur-2xl"
                   />
                   <button
                     type="button"
                     onClick={closeAsk}
                     aria-label="Close"
-                    className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition-colors duration-200 hover:bg-white/30"
+                    className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-200 transition-colors duration-200 hover:bg-white/10 hover:text-white"
                   >
                     <X className="h-4 w-4" />
                   </button>
                   <h3 id="ask-title" className="font-display text-lg font-bold">
                     {askSent ? "Message received" : "Ask a Question"}
                   </h3>
-                  <p className="mt-1 text-xs text-white/80">
+                  <p className="mt-1 text-xs text-slate-300">
                     {askSent
                       ? "Thanks for reaching out."
                       : "Leave your details and our team will get back to you."}
@@ -302,13 +302,13 @@ export function AskTooltip() {
                 {askSent ? (
                   /* Thank-you state. */
                   <div className="flex flex-col items-center px-6 py-8 text-center">
-                    <span className="animate-pop mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#14a06a]/10 text-[#14a06a]">
+                    <span className="animate-pop mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-landing-blue/10 text-sky-300">
                       <Check className="h-7 w-7" strokeWidth={3} />
                     </span>
-                    <h4 className="font-display mb-2 text-base font-bold text-landing-ink">
+                    <h4 className="font-display mb-2 text-base font-bold text-white">
                       We&apos;ll be in touch soon
                     </h4>
-                    <p className="mb-6 max-w-xs text-sm leading-relaxed text-landing-muted">
+                    <p className="mb-6 max-w-xs text-sm leading-relaxed text-slate-300">
                       Your message is on its way to our team. We usually reply within one
                       business day.
                     </p>
@@ -360,7 +360,7 @@ export function AskTooltip() {
                     <div>
                       <label
                         htmlFor="ask-message"
-                        className="mb-1.5 block text-xs font-semibold text-landing-ink"
+                        className="mb-1.5 block text-xs font-semibold text-slate-200"
                       >
                         Message
                       </label>
@@ -371,7 +371,7 @@ export function AskTooltip() {
                         value={askForm.message}
                         onChange={(e) => updateAsk("message", e.target.value)}
                         placeholder="How can we help?"
-                        className="w-full resize-none rounded-xl border border-landing-line bg-landing-mist px-3.5 py-2.5 text-sm text-landing-ink placeholder:text-landing-muted transition-colors duration-200 focus:border-landing-blue focus:bg-white focus:outline-none"
+                        className="w-full resize-none rounded-xl border border-white/10 bg-[#071426] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition-colors duration-200 focus:border-sky-400/60 focus:bg-[#0b1b30] focus:outline-none"
                       />
                     </div>
 
@@ -389,7 +389,7 @@ export function AskTooltip() {
                     />
 
                     {askError ? (
-                      <p role="alert" className="text-xs leading-relaxed text-red-600">
+                      <p role="alert" className="text-xs leading-relaxed text-red-300">
                         {askError}
                       </p>
                     ) : null}
